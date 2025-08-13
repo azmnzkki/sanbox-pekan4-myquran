@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bookmark, Trash } from "lucide-react"; // ⬅️ Tambah Bookmark di sini
+import { Bookmark, Trash } from "lucide-react";
 import toast from "react-hot-toast";
 
 interface BookmarkItem {
@@ -23,8 +23,10 @@ export default function BookmarksPage() {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const stored = JSON.parse(localStorage.getItem("quranBookmarks") || "[]");
-      setBookmarks(stored);
+      const stored = localStorage.getItem("quranBookmarks");
+      if (stored) {
+        setBookmarks(JSON.parse(stored));
+      }
     }
   }, []);
 
@@ -38,7 +40,7 @@ export default function BookmarksPage() {
   const handleNavigate = (b: BookmarkItem) => {
     if (b.type === "surah") {
       router.push(`/surah/${b.id.replace("surah-", "")}`);
-    } else {
+    } else if (b.surahId && b.nomorAyat) {
       router.push(`/surah/${b.surahId}#ayat-${b.nomorAyat}`);
     }
   };
@@ -51,7 +53,6 @@ export default function BookmarksPage() {
 
       {bookmarks.length === 0 ? (
         <div className="text-center space-y-4">
-          {/* Ikon besar di atas */}
           <div className="flex justify-center">
             <Bookmark className="w-16 h-16 text-gray-400" />
           </div>
@@ -61,6 +62,7 @@ export default function BookmarksPage() {
           <button
             onClick={() => router.push("/")}
             className="px-5 py-2 bg-[#EB5B00] hover:bg-[#ff6a12] text-white rounded-lg shadow-md transition flex items-center gap-2 mx-auto cursor-pointer"
+            type="button"
           >
             <Bookmark className="w-5 h-5" />
             Mulai Membaca
@@ -102,6 +104,7 @@ export default function BookmarksPage() {
                   handleRemove(b.id);
                 }}
                 className="ml-4 p-2 rounded-full hover:bg-red-500/10 text-red-500 hover:text-red-400 transition"
+                type="button"
               >
                 <Trash className="w-5 h-5 cursor-pointer" />
               </button>

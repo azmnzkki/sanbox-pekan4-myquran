@@ -34,3 +34,11 @@ body {
 .animate-quran {
   animation: quranAnimation 1.5s ease-in-out infinite;
 }
+
+.quran-text {
+  font-family: var(--font-amiri);
+  direction: rtl;
+}
+.translation-text {
+  font-family: var(--font-plus-jakarta);
+}

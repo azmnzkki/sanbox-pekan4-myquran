@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { ChevronLeft, Bookmark, BookOpen } from "lucide-react";
 import toast from "react-hot-toast";
+import Link from "next/link";
 
 interface Ayat {
   nomorAyat: number;
@@ -27,6 +28,7 @@ export default function DetailSurah() {
   const [loading, setLoading] = useState(true);
 
   const getBookmarks = () => {
+    if (typeof window === "undefined") return [];
     try {
       return JSON.parse(localStorage.getItem("quranBookmarks") || "[]");
     } catch {
@@ -35,36 +37,42 @@ export default function DetailSurah() {
   };
 
   useEffect(() => {
+    let isMounted = true;
     async function fetchSurah() {
       try {
         const res = await fetch(`https://equran.id/api/v2/surat/${nomor}`);
+        if (!res.ok) throw new Error("Gagal fetch data");
         const data = await res.json();
-        const namaArab = data?.data?.nama?.short || data?.data?.nama || "-";
+        const suratData = data?.data;
 
-        setSurah({
-          id: data.data.nomor,
-          namaArab,
-          namaLatin: data.data.namaLatin,
-          arti: data.data.arti,
-          ayat: data.data.ayat,
-        });
+        if (isMounted) {
+          setSurah({
+            id: suratData.nomor,
+            namaArab: suratData.nama?.short || suratData.nama || "-",
+            namaLatin: suratData.namaLatin,
+            arti: suratData.arti,
+            ayat: suratData.ayat,
+          });
+        }
       } catch (error) {
         console.error("Gagal fetch data", error);
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     }
 
     if (nomor) fetchSurah();
+    return () => {
+      isMounted = false;
+    };
   }, [nomor]);
 
-  // ⬇ ANIMASI LOADING QUR'AN
   if (loading)
     return (
       <div className="flex flex-col items-center justify-center h-screen space-y-4 text-white">
         <BookOpen className="w-16 h-16 text-[#EB5B00] animate-quran" />
-        <p className="text-gray-400 text-lg font-medium">
-          Sedang memuat Qur'an...
+        <p className="text-gray-400 text-lg font-medium translation-text">
+          Sedang memuat Qur&apos;an...
         </p>
       </div>
     );
@@ -124,9 +132,9 @@ export default function DetailSurah() {
       {/* Header Surah */}
       <div className="mb-6 border border-[#EB5B00] bg-[#2f3741] p-8 rounded-lg">
         <div className="flex justify-between w-full">
-          <a href="/">
+          <Link href="/">
             <ChevronLeft className="w-8 h-8 text-white hover:text-[#EB5B00] transition" />
-          </a>
+          </Link>
 
           {/* Tombol Bookmark Surat */}
           <button
@@ -138,18 +146,22 @@ export default function DetailSurah() {
         </div>
 
         <div className="flex flex-col items-center justify-center gap-4">
-          <h1 className="text-3xl font-bold">{surah.namaLatin}</h1>
-          <p className="text-4xl text-right text-[#EB5B00]">{surah.namaArab}</p>
-          <p className="text-slate-400 italic">{surah.arti}</p>
+          <h1 className="text-3xl font-bold translation-text">
+            {surah.namaLatin}
+          </h1>
+          <p className="text-4xl text-right text-[#EB5B00] quran-text">
+            {surah.namaArab}
+          </p>
+          <p className="text-slate-400 italic translation-text">{surah.arti}</p>
         </div>
       </div>
 
       {/* Daftar Ayat */}
       <div className="space-y-8">
         {surah.ayat.map((a) => (
-          <div key={a.nomorAyat} className="border-b pb-4">
+          <div key={a.nomorAyat} className="border-b pb-4 translation-text">
             <div className="flex justify-between items-start">
-              <span className="bg-[#EB5B00] px-4 py-2 rounded-lg font-bold">
+              <span className="bg-[#EB5B00] px-4 py-2 rounded-lg font-bold translation-text">
                 {a.nomorAyat}
               </span>
 
@@ -162,11 +174,13 @@ export default function DetailSurah() {
               </button>
             </div>
 
-            <p className="text-2xl text-right leading-relaxed mb-2">
+            <p className="text-2xl text-right leading-relaxed mb-2 quran-text mt-6">
               {a.teksArab}
             </p>
-            <p className="text-white italic mb-2">{a.teksLatin}</p>
-            <p className="text-white">{a.teksIndonesia}</p>
+            <p className="text-white italic mb-2 translation-text">
+              {a.teksLatin}
+            </p>
+            <p className="text-white translation-text">{a.teksIndonesia}</p>
           </div>
         ))}
       </div>

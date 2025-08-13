@@ -1,8 +1,19 @@
-// app/components/ToasterClient.tsx
 "use client";
 
 import { Toaster } from "react-hot-toast";
 
 export default function ToasterClient() {
-  return <Toaster position="top-center" reverseOrder={false} />;
+  return (
+    <Toaster
+      position="top-center"
+      reverseOrder={false}
+      toastOptions={{
+        duration: 3000,
+        style: {
+          fontSize: "14px",
+          padding: "10px 16px",
+        },
+      }}
+    />
+  );
 }

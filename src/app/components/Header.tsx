@@ -27,16 +27,25 @@ export default function Header() {
     >
       <div className="max-w-6xl mx-auto px-4 py-6 flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="text-xl font-bold tracking-wide">
-          myQur'an
+        <Link
+          href="/"
+          className="text-xl font-bold tracking-wide translation-text"
+        >
+          myQur&apos;an
         </Link>
 
         {/* Menu Desktop */}
         <nav className="hidden md:flex gap-6">
-          <Link href="/" className="hover:text-yellow-200 transition">
+          <Link
+            href="/"
+            className="hover:text-yellow-200 transition translation-text"
+          >
             Home
           </Link>
-          <Link href="/bookmars" className="hover:text-yellow-200 transition">
+          <Link
+            href="/bookmars"
+            className="hover:text-yellow-200 transition translation-text"
+          >
             Bookmark
           </Link>
         </nav>
@@ -57,14 +66,14 @@ export default function Header() {
           <Link
             href="/"
             onClick={() => setIsOpen(false)}
-            className="hover:text-yellow-200 transition"
+            className="hover:text-yellow-200 transition translation-text"
           >
             Home
           </Link>
           <Link
-            href="/bookmark"
+            href="/bookmars"
             onClick={() => setIsOpen(false)}
-            className="hover:text-yellow-200 transition"
+            className="hover:text-yellow-200 transition translation-text"
           >
             Bookmark
           </Link>
