@@ -21,13 +21,35 @@ interface Surat {
   ayat: Ayat[];
 }
 
+interface BookmarkSurah {
+  id: string;
+  type: "surah";
+  surahId: number;
+  namaLatin: string;
+  namaArab: string;
+  arti: string;
+}
+
+interface BookmarkAyat {
+  id: string;
+  type: "ayat";
+  surahId: number;
+  surahNamaLatin: string;
+  nomorAyat: number;
+  teksArab: string;
+  teksLatin: string;
+  teksIndonesia: string;
+}
+
+type BookmarkItem = BookmarkSurah | BookmarkAyat;
+
 export default function DetailSurah() {
   const params = useParams();
   const nomor = params?.nomor as string;
   const [surah, setSurah] = useState<Surat | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const getBookmarks = () => {
+  const getBookmarks = (): BookmarkItem[] => {
     if (typeof window === "undefined") return [];
     try {
       return JSON.parse(localStorage.getItem("quranBookmarks") || "[]");
@@ -82,7 +104,7 @@ export default function DetailSurah() {
   const handleSurahClick = () => {
     const stored = getBookmarks();
 
-    const newBookmark = {
+    const newBookmark: BookmarkSurah = {
       id: `surah-${surah.id}`,
       type: "surah",
       surahId: surah.id,
@@ -91,7 +113,7 @@ export default function DetailSurah() {
       arti: surah.arti,
     };
 
-    if (!stored.some((item: any) => item.id === newBookmark.id)) {
+    if (!stored.some((item) => item.id === newBookmark.id)) {
       localStorage.setItem(
         "quranBookmarks",
         JSON.stringify([...stored, newBookmark])
@@ -105,7 +127,7 @@ export default function DetailSurah() {
   const handleAyatClick = (ayat: Ayat) => {
     const stored = getBookmarks();
 
-    const newBookmark = {
+    const newBookmark: BookmarkAyat = {
       id: `ayat-${surah.id}-${ayat.nomorAyat}`,
       type: "ayat",
       surahId: surah.id,
@@ -116,7 +138,7 @@ export default function DetailSurah() {
       teksIndonesia: ayat.teksIndonesia,
     };
 
-    if (!stored.some((item: any) => item.id === newBookmark.id)) {
+    if (!stored.some((item) => item.id === newBookmark.id)) {
       localStorage.setItem(
         "quranBookmarks",
         JSON.stringify([...stored, newBookmark])
